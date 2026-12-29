@@ -34,8 +34,8 @@ class RendezVousController extends Controller
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
             'medecin_id' => 'required|exists:medecins,id',
-            'date' => 'required|date',
-            'heure' => 'required',
+            'date' => 'required|date|after_or_equal:today',
+            'heure' => 'required|date_format:H:i',
             'motif' => 'required|string|max:255',
         ]);
 
@@ -74,8 +74,8 @@ class RendezVousController extends Controller
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
             'medecin_id' => 'required|exists:medecins,id',
-            'date' => 'required|date',
-            'heure' => 'required',
+            'date' => 'required|date|after_or_equal:today',
+            'heure' => 'required|date_format:H:i',
             'motif' => 'required|string|max:255',
             'statut' => 'required|in:EN_ATTENTE,CONFIRME,TERMINE,ANNULE',
         ]);
@@ -86,10 +86,12 @@ class RendezVousController extends Controller
             ->with('success', 'Rendez-vous modifié avec succès.');
     }
 
-    // Annuler / supprimer un rendez-vous
+    // Annuler un rendez-vous
     public function destroy(RendezVous $rendezVous)
     {
-        $rendezVous->update(['statut' => 'ANNULE']);
+        $rendezVous->update([
+            'statut' => 'ANNULE'
+        ]);
 
         return redirect()->route('rendezvous.index')
             ->with('success', 'Rendez-vous annulé avec succès.');
