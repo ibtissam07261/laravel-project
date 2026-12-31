@@ -6,12 +6,26 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\RendezVousController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
-// Tableau de bord
+// Tableau de bord général
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = auth()->user();
+
+    if ($user->role === 'ADMIN') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if ($user->role === 'SECRETAIRE') {
+        return redirect()->route('secretaire.dashboard');
+    }
+
+    if ($user->role === 'MEDECIN') {
+        return redirect()->route('medecin.dashboard');
+    }
+
+    abort(403);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Espace administrateur
@@ -24,7 +38,7 @@ Route::middleware(['auth', 'role:ADMIN'])->group(function () {
 // Espace secrétaire
 Route::middleware(['auth', 'role:SECRETAIRE'])->group(function () {
     Route::get('/secretaire', function () {
-        return 'Espace Secrétaire';
+        return view('secretaire.dashboard');
     })->name('secretaire.dashboard');
 });
 
@@ -38,8 +52,10 @@ Route::middleware(['auth', 'role:MEDECIN'])->group(function () {
 // Gestion des patients et des rendez-vous
 Route::middleware(['auth', 'role:ADMIN|SECRETAIRE'])->group(function () {
     Route::resource('patients', PatientController::class);
+
     Route::resource('rendezvous', RendezVousController::class)
-    ->parameters(['rendezvous' => 'rendezVous']);});
+        ->parameters(['rendezvous' => 'rendezVous']);
+});
 
 // Gestion du profil
 Route::middleware('auth')->group(function () {
