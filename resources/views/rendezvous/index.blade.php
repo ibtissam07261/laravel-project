@@ -37,7 +37,36 @@
                         Ajouter un rendez-vous
                     </a>
                 </div>
+<!-- Filtrer par date -->
+<div class="mb-6">
+    <form action="{{ route('rendezvous.index') }}" method="GET"
+          class="flex flex-wrap items-end gap-3">
 
+        <div>
+            <label for="date" class="block text-sm font-medium text-gray-700 mb-1">
+                Choisir une date
+            </label>
+
+            <input
+                type="date"
+                name="date"
+                id="date"
+                value="{{ request('date') }}"
+                class="border-gray-300 rounded-lg shadow-sm"
+            >
+        </div>
+
+        <button type="submit"
+                class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+            Rechercher
+        </button>
+
+        <a href="{{ route('rendezvous.index') }}"
+           class="bg-gray-500 text-white px-4 py-2 rounded-lg">
+            Réinitialiser
+        </a>
+    </form>
+</div>
                 <!-- Tableau des rendez-vous -->
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse border">

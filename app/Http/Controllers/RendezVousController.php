@@ -10,14 +10,25 @@ use Illuminate\Http\Request;
 class RendezVousController extends Controller
 {
     // Liste des rendez-vous
-    public function index()
-    {
-        $rendezVous = RendezVous::with(['patient', 'medecin.user'])
-            ->latest()
-            ->paginate(10);
+    
+public function index(Request $request)
+{
+    $query = RendezVous::with(['patient', 'medecin.user']);
 
-        return view('rendezvous.index', compact('rendezVous'));
+    // Filtrer par date si une date est sélectionnée
+    if ($request->filled('date')) {
+        $query->whereDate('date', $request->date);
     }
+
+    $rendezVous = $query
+        ->orderBy('date', 'asc')
+        ->orderBy('heure', 'asc')
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('rendezvous.index', compact('rendezVous'));
+}
+
 
     // Formulaire de création
     public function create()
