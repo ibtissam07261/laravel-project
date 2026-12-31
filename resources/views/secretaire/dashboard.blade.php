@@ -34,6 +34,40 @@
             Gérez les patients et les rendez-vous médicaux.
         </p>
 
+        <!-- Statistiques -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Total des patients</p>
+                <h3 class="text-3xl font-bold text-blue-600 mt-2">
+                    {{ $totalPatients }}
+                </h3>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Rendez-vous aujourd'hui</p>
+                <h3 class="text-3xl font-bold text-green-600 mt-2">
+                    {{ $rendezVousAujourdHui }}
+                </h3>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">En attente</p>
+                <h3 class="text-3xl font-bold text-orange-500 mt-2">
+                    {{ $rendezVousEnAttente }}
+                </h3>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Confirmés</p>
+                <h3 class="text-3xl font-bold text-purple-600 mt-2">
+                    {{ $rendezVousConfirmes }}
+                </h3>
+            </div>
+
+        </div>
+
+        <!-- Gestion -->
         <div class="grid md:grid-cols-2 gap-6">
 
             <div class="bg-white rounded-xl shadow p-6">

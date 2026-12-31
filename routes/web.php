@@ -1,5 +1,6 @@
 <?php
-
+use App\Models\Patient;
+use App\Models\RendezVous;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PatientController;
@@ -36,9 +37,24 @@ Route::middleware(['auth', 'role:ADMIN'])->group(function () {
 });
 
 // Espace secrétaire
+// Espace secrétaire
 Route::middleware(['auth', 'role:SECRETAIRE'])->group(function () {
     Route::get('/secretaire', function () {
-        return view('secretaire.dashboard');
+
+        $totalPatients = Patient::count();
+
+        $rendezVousAujourdHui = RendezVous::whereDate('date', today())->count();
+
+        $rendezVousEnAttente = RendezVous::where('statut', 'EN_ATTENTE')->count();
+
+        $rendezVousConfirmes = RendezVous::where('statut', 'CONFIRME')->count();
+
+        return view('secretaire.dashboard', compact(
+            'totalPatients',
+            'rendezVousAujourdHui',
+            'rendezVousEnAttente',
+            'rendezVousConfirmes'
+        ));
     })->name('secretaire.dashboard');
 });
 
