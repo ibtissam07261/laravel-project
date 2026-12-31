@@ -28,12 +28,7 @@ Route::middleware(['auth', 'role:SECRETAIRE'])->group(function () {
     })->name('secretaire.dashboard');
 });
 
-// Espace médecin
-Route::middleware(['auth', 'role:MEDECIN'])->group(function () {
-    Route::get('/medecin', function () {
-        return 'Espace Médecin';
-    })->name('medecin.dashboard');
-});
+
 
 // Gestion des patients : ADMIN et SECRETAIRE
 Route::middleware(['auth', 'role:ADMIN|SECRETAIRE'])->group(function () {
@@ -46,5 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+require __DIR__.'/medecin.php';
 
 require __DIR__.'/auth.php';
