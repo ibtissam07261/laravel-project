@@ -17,4 +17,5 @@ Route::middleware(['auth', 'role:MEDECIN'])->prefix('medecin')->name('medecin.')
     Route::get('/rendez-vous', [EspaceMedecinController::class, 'rendezVous'])->name('rendezvous');
     Route::patch('/rendez-vous/{rendezVous}/confirmer', [EspaceMedecinController::class, 'confirmer'])->name('rendezvous.confirmer');
     Route::patch('/rendez-vous/{rendezVous}/terminer', [EspaceMedecinController::class, 'terminer'])->name('rendezvous.terminer');
+        Route::get('/planning', [EspaceMedecinController::class, 'planning'])->name('planning');
 });

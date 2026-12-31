@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use App\Models\RendezVous;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class EspaceMedecinController extends Controller
 {
@@ -91,5 +92,37 @@ class EspaceMedecinController extends Controller
     {
         $medecin = Auth::user()->medecin;
         abort_if(!$medecin || $rendezVous->medecin_id !== $medecin->id, 403);
+    }
+
+        // Planning hebdomadaire du médecin connecté
+    public function planning(Request $request)
+    {
+        $medecin = Auth::user()->medecin;
+        abort_if(!$medecin, 403, "Aucun profil médecin n'est associé à ce compte.");
+
+        $request->validate(['semaine' => 'nullable|date']);
+
+        $debut = $request->filled('semaine')
+            ? Carbon::parse($request->input('semaine'))->startOfWeek()
+            : now()->startOfWeek();
+        $fin = $debut->copy()->endOfWeek();
+
+        $rdvParJour = $medecin->rendezVous()->with('patient')
+            ->whereBetween('date', [$debut->toDateString(), $fin->toDateString()])
+            ->where('statut', '!=', 'ANNULE')
+            ->orderBy('heure')
+            ->get()
+            ->groupBy(fn ($r) => Carbon::parse($r->date)->toDateString());
+
+        $jours = collect(range(0, 6))->map(fn ($i) => $debut->copy()->addDays($i));
+
+        return view('medecin.planning', [
+            'jours'       => $jours,
+            'rdvParJour'  => $rdvParJour,
+            'debut'       => $debut,
+            'fin'         => $fin,
+            'precedente'  => $debut->copy()->subWeek()->toDateString(),
+            'suivante'    => $debut->copy()->addWeek()->toDateString(),
+        ]);
     }
 }
