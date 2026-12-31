@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
+use App\Models\RendezVous;
+use Illuminate\Http\Request;
 
 class EspaceMedecinController extends Controller
 {
-    // Tableau de bord du médecin connecté
+    
     public function dashboard()
     {
         $medecin = Auth::user()->medecin;
@@ -36,5 +38,58 @@ class EspaceMedecinController extends Controller
             ->get();
 
         return view('medecin.dashboard', compact('medecin', 'stats', 'rdvDuJour', 'prochains'));
+    }
+
+            
+    public function rendezVous(Request $request)
+    {
+        $medecin = Auth::user()->medecin;
+        abort_if(!$medecin, 403, "Aucun profil médecin n'est associé à ce compte.");
+
+        $statut = $request->input('statut');
+
+        $rendezVous = $medecin->rendezVous()->with('patient')
+            ->when($statut, fn ($q) => $q->where('statut', $statut))
+            ->orderByDesc('date')
+            ->orderBy('heure')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('medecin.rendezvous', compact('rendezVous', 'statut'));
+    }
+
+    
+    public function confirmer(RendezVous $rendezVous)
+    {
+        $this->verifierProprietaire($rendezVous);
+
+        if ($rendezVous->statut !== 'EN_ATTENTE') {
+            return back()->with('error', "Seul un rendez-vous en attente peut être confirmé.");
+        }
+
+        $rendezVous->update(['statut' => 'CONFIRME']);
+
+        return back()->with('status', 'Rendez-vous confirmé.');
+    }
+
+    
+    public function terminer(RendezVous $rendezVous)
+    {
+        $this->verifierProprietaire($rendezVous);
+
+        if ($rendezVous->statut !== 'CONFIRME') {
+            return back()->with('error', "Seul un rendez-vous confirmé peut être marqué comme terminé.");
+        }
+
+        $rendezVous->update(['statut' => 'TERMINE']);
+
+        return back()->with('status', 'Rendez-vous marqué comme terminé.');
+    }
+
+    
+    private function verifierProprietaire(RendezVous $rendezVous): void
+    {
+        $medecin = Auth::user()->medecin;
+        abort_if(!$medecin || $rendezVous->medecin_id !== $medecin->id, 403);
     }
 }

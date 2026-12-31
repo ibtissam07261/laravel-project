@@ -12,6 +12,7 @@
                     <p class="text-gray-600">Spécialité : {{ $medecin->specialite }}</p>
                     <p class="text-gray-600">Téléphone : {{ $medecin->telephone }}</p>
                     <p class="text-gray-600">E-mail : {{ $medecin->user->email }}</p>
+                    <a href="{{ route('medecin.rendezvous') }}" class="inline-block mt-3 text-blue-600">Voir tous mes rendez-vous</a>
                 </div>
 
                 {{-- Statistiques --}}
